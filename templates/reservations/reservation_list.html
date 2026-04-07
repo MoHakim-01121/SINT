@@ -1,0 +1,36 @@
+{% extends 'base_dashboard.html' %}
+{% block dashboard_content %}
+<h2>Daftar Reservasi</h2>
+<a href="{% url 'reservation_add' %}">Tambah Reservasi</a>
+<table>
+    <thead>
+        <tr>
+            <th>No. Reservasi</th>
+            <th>Client</th>
+            <th>Hotel</th>
+            <th>Check-in</th>
+            <th>Check-out</th>
+            <th>Status</th>
+            <th>Aksi</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for reservation in reservations %}
+        <tr>
+            <td>{{ reservation.res_no }}</td>
+            <td>{{ reservation.client }}</td>
+            <td>{{ reservation.hotel }}</td>
+            <td>{{ reservation.check_in }}</td>
+            <td>{{ reservation.check_out }}</td>
+            <td>{{ reservation.status }}</td>
+            <td>
+                <a href="{% url 'reservation_edit' reservation.id %}">Edit</a> |
+                <a href="{% url 'reservation_delete' reservation.id %}">Hapus</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7">Belum ada reservasi.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

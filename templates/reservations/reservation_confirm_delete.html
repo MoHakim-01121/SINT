@@ -1,0 +1,10 @@
+{% extends 'base_dashboard.html' %}
+{% block dashboard_content %}
+<h2>Konfirmasi Hapus Reservasi</h2>
+<p>Yakin ingin menghapus reservasi <strong>{{ reservation.res_no }}</strong>?</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Ya, hapus</button>
+    <a href="{% url 'reservation_list' %}">Batal</a>
+</form>
+{% endblock %}

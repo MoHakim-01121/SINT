@@ -1,0 +1,231 @@
+{% extends 'base_dashboard.html' %}
+{% block dashboard_content %}
+{% if form.errors %}
+    <div class="alert alert-danger">{{ form.errors }}</div>
+{% endif %}
+{% if formset.non_form_errors %}
+    <div class="alert alert-danger">{{ formset.non_form_errors }}</div>
+{% endif %}
+{% for f in formset.forms %}
+    {% if f.errors %}
+        <div class="alert alert-danger">{{ f.errors }}</div>
+    {% endif %}
+{% endfor %}
+<h2>{% if reservation %}Edit Reservasi{% else %}Tambah Reservasi{% endif %}</h2>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.res_no.label_tag }} {{ form.res_no }}
+    {{ form.client.label_tag }} {{ form.client }}
+    {{ form.hotel.label_tag }} {{ form.hotel }}
+    {{ form.check_in.label_tag }} {{ form.check_in }}
+    {{ form.check_out.label_tag }} {{ form.check_out }}
+    {{ form.status.label_tag }} {{ form.status }}
+
+    <h3>Detail Kamar</h3>
+    {{ formset.management_form }}
+    <table id="detail-table">
+        <thead>
+            <tr>
+                <th>Room Type</th>
+                <th>Jumlah Kamar</th>
+                <th>Harga/Kamar</th>
+                <th>Total Harga</th>
+                <th>Hapus?</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for detail_form in formset %}
+            <tr>
+                {{ detail_form.id }}
+                <td>{{ detail_form.room_type }}</td>
+                <td>{{ detail_form.rooms }}</td>
+                <td>{{ detail_form.price_per_room }}</td>
+                <td>{{ detail_form.total_price }}</td>
+                <td>
+                    {%if not forloop.first%}
+                    <button type="button" class="delete-row-btn" onclick="deleteRow(this)">Hapus</button>
+                    {% endif %}
+                    {{ detail_form.DELETE.as_hidden }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <button type="button" id="add-row-btn">Tambah Baris</button>
+
+    <!-- Template row (disembunyikan) -->
+    <table style="display:none;">
+        <tbody>
+            <tr id="empty-form-row">
+                <td>__room_type__</td>
+                <td>__rooms__</td>
+                <td>__price_per_room__</td>
+                <td>__total_price__</td>
+                <td>
+                    <button type="button" class="delete-row-btn" onclick="deleteRow(this)">Hapus</button>
+                    __delete__
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div>
+        <label>Total Amount (SAR):</label>
+        <input type="text" id="total_amount_sar" name="total_amount_sar" value="{{ form.instance.total_amount_sar|default_if_none:'' }}" readonly>
+    </div>
+
+    {{ form.confirmation_letter.label_tag }} {{ form.confirmation_letter }}
+    {{ form.status_note.label_tag }} {{ form.status_note }}
+
+    <button type="submit">Simpan</button>
+    <a href="{% url 'reservation_list' %}">Batal</a>
+</form>
+
+<script>
+function deleteRow(btn) {
+    var row = btn.closest('tr');
+    var deleteInput = row.querySelector('input[type="checkbox"][name$="-DELETE"]');
+    if (deleteInput) {
+        deleteInput.checked = true;
+        row.style.display = 'none';
+    } else {
+        row.remove();
+    }
+    updateFormsetTotal();
+}
+
+function updateFormsetTotal() {
+    var table = document.getElementById('detail-table');
+    var rows = table.querySelectorAll('tbody tr');
+    var totalFormsInput = document.querySelector('input[name$="-TOTAL_FORMS"]');
+    if (totalFormsInput) {
+        // Hanya hitung baris yang tidak di-hide
+        var count = 0;
+        rows.forEach(function(row) {
+            if (row.style.display !== 'none') {
+                count++;
+            }
+        });
+        totalFormsInput.value = count;
+    }
+}
+
+// Update TOTAL_FORMS value sesuai jumlah baris detail yang aktif
+var table = document.getElementById('detail-table');
+var rows = table.querySelectorAll('tbody tr');
+var totalForms = 0;
+rows.forEach(function(row) {
+    if (row.style.display !== 'none') {
+        totalForms++;
+    }
+});
+var totalFormsInput = document.querySelector('input[name$="-TOTAL_FORMS"]');
+if (totalFormsInput) {
+    totalFormsInput.value = totalForms;
+}
+document.getElementById('add-row-btn').addEventListener('click', function() {
+    var table = document.getElementById('detail-table').getElementsByTagName('tbody')[0];
+    var totalFormsInput = document.querySelector('input[name$="-TOTAL_FORMS"]');
+    var formIdx = parseInt(totalFormsInput.value);
+
+    // Ambil row kosong dari formset (gunakan baris terakhir yang hidden)
+    var emptyRow = document.getElementById('empty-form-row').cloneNode(true);
+    emptyRow.removeAttribute('id');
+
+    // Ganti placeholder dengan input baru dari formset kosong
+    var emptyFormHtml = `{{ formset.empty_form.as_p|escapejs }}`;
+    // Buat elemen dummy untuk parsing
+    var dummy = document.createElement('div');
+    dummy.innerHTML = emptyFormHtml;
+    var inputs = dummy.querySelectorAll('input, select');
+    var cells = emptyRow.querySelectorAll('td');
+    // Isi cell dengan input sesuai urutan
+    var i = 0;
+    ['room_type', 'rooms', 'price_per_room', 'total_price', 'DELETE'].forEach(function(name, idx) {
+        var input = Array.from(inputs).find(inp => inp.name && inp.name.includes('-' + name));
+        if (input) {
+            if (name === 'DELETE') {
+                input.type = "hidden";
+                cells[4].innerHTML = '<button type="button" class="delete-row-btn" onclick="deleteRow(this)">Hapus</button>' + input.outerHTML;
+            } else {
+                cells[idx].innerHTML = input.outerHTML;
+            }
+        }
+    });
+
+    // Ganti index __prefix__ dengan formIdx
+    emptyRow.innerHTML = emptyRow.innerHTML.replace(/__prefix__/g, formIdx);
+    table.appendChild(emptyRow);
+    totalFormsInput.value = formIdx + 1;
+    // Trigger ulang event change hotel agar Room Type di baris baru ikut terupdate, beri delay agar DOM update selesai
+    setTimeout(function() {
+        document.getElementById('id_hotel').dispatchEvent(new Event('change'));
+    }, 10);
+    // Update total harga setelah tambah baris
+    updateTotalHarga();
+});
+
+document.getElementById('id_hotel').addEventListener('change', function() {
+    var hotelId = this.value;
+    fetch('/reservations/ajax/roomtypes/?hotel_id=' + hotelId)
+      .then(response => response.json())
+      .then(data => {
+        document.querySelectorAll('select[name$="-room_type"]').forEach(function(select) {
+            var oldValue = select.value;
+            select.innerHTML = '';
+            var emptyOpt = document.createElement('option');
+            emptyOpt.value = '';
+            emptyOpt.text = '---------';
+            select.appendChild(emptyOpt);
+            data.forEach(function(rt) {
+                var opt = document.createElement('option');
+                opt.value = rt.id;
+                opt.text = rt.name;
+                select.appendChild(opt);
+            });
+            if ([...select.options].some(o => o.value == oldValue)) {
+                select.value = oldValue;
+            }
+        });
+      });
+});
+
+function getNights() {
+    var checkIn = document.getElementById('id_check_in')?.value;
+    var checkOut = document.getElementById('id_check_out')?.value;
+    if (checkIn && checkOut) {
+        var diff = (new Date(checkOut) - new Date(checkIn)) / (1000 * 60 * 60 * 24);
+        return diff > 0 ? diff : 1;
+    }
+    return 1;
+}
+
+function updateTotalHarga() {
+    let totalPerNight = 0;
+    document.querySelectorAll('#detail-table tbody tr').forEach(function(row) {
+        if (row.style.display !== 'none') {
+            let qty = row.querySelector('input[name$="-rooms"]')?.value || 0;
+            let price = row.querySelector('input[name$="-price_per_room"]')?.value || 0;
+            qty = parseInt(qty) || 0;
+            price = parseFloat(price) || 0;
+            let subtotal = qty * price;
+            let totalInput = row.querySelector('input[name$="-total_price"]');
+            if (totalInput) totalInput.value = subtotal;
+            totalPerNight += subtotal;
+        }
+    });
+    var nights = getNights();
+    document.getElementById('total_amount_sar').value = totalPerNight * nights;
+}
+
+document.addEventListener('input', function(e) {
+    if (e.target.name && (e.target.name.endsWith('-rooms') || e.target.name.endsWith('-price_per_room'))) {
+        updateTotalHarga();
+    }
+});
+
+// Update total juga saat check_in atau check_out berubah
+document.getElementById('id_check_in')?.addEventListener('change', updateTotalHarga);
+document.getElementById('id_check_out')?.addEventListener('change', updateTotalHarga);
+</script>
+{% endblock %}

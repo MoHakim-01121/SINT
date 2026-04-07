@@ -1,0 +1,14 @@
+{% extends 'base_dashboard.html' %}
+{% block dashboard_content %}
+<h2>{{ form.instance.pk|yesno:'Edit Hotel,Tambah Hotel' }}</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Simpan</button>
+    <a href="{% url 'hotel_list' %}">Batal</a>
+</form>
+{% if form.instance.pk %}
+<p>Dibuat pada: {{ form.instance.created_at }}</p>
+<p>Terakhir diubah: {{ form.instance.updated_at }}</p>
+{% endif %}
+{% endblock %}

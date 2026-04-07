@@ -1,0 +1,15 @@
+{% extends 'base_dashboard.html' %}
+{% block sidebar %}
+<ul>
+    <li><a href="/dashboard/">Dashboard</a></li>
+    <li><a href="/reservations/">Semua Reservasi Confirmed</a></li>
+    <li><a href="/reservations/validate/">Validasi/Revisi Reservasi</a></li>
+    <li><a href="/payments/">Pembayaran</a></li>
+    <li><a href="/hotels/">Manajemen Hotel</a></li>
+    <li><a href="/clients/">Manajemen Client</a></li>
+</ul>
+{% endblock %}
+{% block dashboard_content %}
+<h2>Dashboard Staff</h2>
+<p>Validasi, revisi, monitoring reservasi dan pembayaran.</p>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'base_dashboard.html' %}
+{% block dashboard_content %}
+<h2>Daftar Travel Agent</h2>
+<a href="{% url 'client_add' %}">Tambah Client</a>
+<table border="1" cellpadding="5">
+    <tr>
+        <th>Nama Travel</th>
+        <th>Owner</th>
+        <th>Contact Owner</th>
+        <th>PIC</th>
+        <th>Contact PIC</th>
+        <th>Alamat</th>
+        <th>Aksi</th>
+    </tr>
+    {% for client in clients %}
+    <tr>
+        <td>{{ client.name }}</td>
+        <td>{{ client.owner }}</td>
+        <td>{{ client.owner_contact }}</td>
+        <td>{{ client.pic }}</td>
+        <td>{{ client.pic_contact }}</td>
+        <td>{{ client.address }}</td>
+        <td>
+            <a href="{% url 'client_edit' client.pk %}">Edit</a> |
+            <a href="{% url 'client_delete' client.pk %}">Hapus</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base_dashboard.html' %}
+{% block dashboard_content %}
+<h2>Konfirmasi Hapus User</h2>
+<p>Anda yakin ingin menghapus user <strong>{{ user.username }}</strong>?</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Ya, hapus</button>
+    <a href="{% url 'user_list' %}">Batal</a>
+</form>
+{% endblock %}

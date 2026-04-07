@@ -1,0 +1,10 @@
+{% extends 'base_dashboard.html' %}
+{% block dashboard_content %}
+<h2>{{ form.instance.pk|yesno:'Edit Client,Tambah Client' }}</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Simpan</button>
+    <a href="{% url 'client_list' %}">Batal</a>
+</form>
+{% endblock %}

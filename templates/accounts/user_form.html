@@ -1,0 +1,13 @@
+{% extends 'base_dashboard.html' %}
+{% block dashboard_content %}
+<h2>{% if user %}Edit User{% else %}Tambah User{% endif %}</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Simpan</button>
+    <a href="{% url 'user_list' %}">Batal</a>
+    {% if user %}
+        <a href="{% url 'reset_password' user.id %}" style="margin-left:1em;">Reset Password</a>
+    {% endif %}
+</form>
+{% endblock %}

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; }
+        .dashboard-container { display: flex; }
+        nav { background: #ecf0f1; padding: 1em; width: 200px; height: 100vh; transition: width 0.3s, opacity 0.3s; overflow: hidden; }
+        nav.closed { width: 0; opacity: 0; padding: 0; }
+        main { flex: 1; padding: 2em; }
+        header { background: #2c3e50; color: #fff; padding: 1em; display: flex; align-items: center; }
+        .toggle-sidebar-btn { margin-right: 1em; background: #34495e; color: #fff; border: none; padding: 0.5em 1em; cursor: pointer; border-radius: 4px; }
+        .user-info { margin-left: auto; }
+        ul { list-style: none; padding: 0; }
+        li { margin-bottom: 1em; }
+        a { text-decoration: none; color: #2c3e50; }
+        a:hover { text-decoration: underline; }
+    </style>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.querySelector('nav');
+            sidebar.classList.toggle('closed');
+        }
+    </script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <nav>
+            {% block sidebar %}
+                {% if sidebar_template %}
+                    {% include sidebar_template %}
+                {% endif %}
+            {% endblock %}
+        </nav>
+        <div style="flex:1;display:flex;flex-direction:column;">
+            <header style="background: #2c3e50; color: #fff; padding: 1em;">
+                <button class="toggle-sidebar-btn" onclick="toggleSidebar()">☰</button>
+                <span>Konoz Dashboard</span>
+                <span class="user-info">
+                    {{ user.username }} |
+                    <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" style="background:none;border:none;color:#fff;cursor:pointer;">Logout</button>
+                    </form>
+                </span> 
+            </header>
+            <main>
+                {% block dashboard_content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+</body>
+</html>

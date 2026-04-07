@@ -1,0 +1,31 @@
+{% extends 'base_dashboard.html' %}
+{% block dashboard_content %}
+<h2>Daftar Hotel</h2>
+<a href="{% url 'hotel_add' %}">Tambah Hotel</a>
+<table border="1" cellpadding="5">
+    <tr>
+        <th>Nama Hotel</th>
+        <th>Kota</th>
+        <th>Bintang</th>
+        <th>Area</th>
+        <th>Jarak ke Haram (m)</th>
+        <th>Dibuat</th>
+        <th>Aksi</th>
+    </tr>
+    {% for hotel in hotels %}
+    <tr>
+        <td>{{ hotel.name }}</td>
+        <td>{{ hotel.city }}</td>
+        <td>{{ hotel.star_rating }}</td>
+        <td>{{ hotel.area }}</td>
+        <td>{{ hotel.distance_to_haram }}</td>
+        <td>{{ hotel.created_at }}</td>
+        <td>
+            <a href="{% url 'hotel_edit' hotel.pk %}">Edit</a> |
+            <a href="{% url 'hotel_delete' hotel.pk %}">Hapus</a> |
+            <a href="{% url 'roomtype_add' hotel.pk %}">Tambah Room Type</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

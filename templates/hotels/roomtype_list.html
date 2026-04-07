@@ -1,0 +1,33 @@
+{% extends 'base_dashboard.html' %}
+{% block dashboard_content %}
+<h2>Daftar Room Type</h2>
+<table>
+    <thead>
+        <tr>
+            <th>Hotel</th>
+            <th>Nama</th>
+            <th>Kapasitas</th>
+            <th>Dibuat</th>
+            <th>Diubah</th>
+            <th>Aksi</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for roomtype in roomtypes %}
+        <tr>
+            <td>{{ roomtype.hotel.name }}</td>
+            <td>{{ roomtype.name }}</td>
+            <td>{{ roomtype.capacity }}</td>
+            <td>{{ roomtype.created_at|date:'Y-m-d H:i' }}</td>
+            <td>{{ roomtype.updated_at|date:'Y-m-d H:i' }}</td>
+            <td>
+                <a href="{% url 'roomtype_edit' roomtype.id %}">Edit</a> |
+                <a href="{% url 'roomtype_delete' roomtype.id %}">Hapus</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">Belum ada Room Type.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base_dashboard.html' %}
+{% block dashboard_content %}
+<h2>Hapus Client</h2>
+<p>Yakin ingin menghapus <strong>{{ client.name }}</strong>?</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Ya, hapus</button>
+    <a href="{% url 'client_list' %}">Batal</a>
+</form>
+{% endblock %}

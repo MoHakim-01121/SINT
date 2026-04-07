@@ -1,0 +1,48 @@
+{% extends 'base_dashboard.html' %}
+{% block dashboard_content %}
+<h2>Daftar User</h2>
+<form method="get" action="{% url 'user_list' %}" style="margin-bottom:1em;">
+    <input type="text" name="q" value="{{ query }}" placeholder="Cari username/email">
+    <select name="group">
+        <option value="">Semua Role</option>
+        {% for group in groups %}
+            <option value="{{ group.id }}" {% if group.id|stringformat:"s" == selected_group %}selected{% endif %}>{{ group.name }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit">Cari</button>
+</form>
+<a href="{% url 'user_add' %}" class="btn">Tambah User</a>
+<table>
+    <thead>
+        <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Role/Group</th>
+            <th>Aksi</th>
+            <th>Reset</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for user in users %}
+        <tr>
+            <td>{{ user.username }}</td>
+            <td>{{ user.email }}</td>
+            <td>
+                {% for group in user.groups.all %}
+                    {{ group.name }}{% if not forloop.last %}, {% endif %}
+                {% endfor %}
+            </td>
+            <td>
+                <a href="{% url 'user_edit' user.id %}">Edit</a> |
+                <a href="{% url 'user_delete' user.id %}">Hapus</a>
+            </td>
+            <td>
+                <a href="{% url 'reset_password' user.id %}">Reset Password</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">Belum ada user.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
