@@ -1,0 +1,44 @@
+{% extends 'base_dashboard.html' %}
+{% block dashboard_content %}
+<h2>Daftar Payment</h2>
+<a href="{% url 'payment_add_standalone' %}">+ Tambah Payment</a>
+<table>
+    <thead>
+        <tr>
+            <th>Reservasi</th>
+            <th>Tanggal</th>
+            <th>Metode</th>
+            <th>Jumlah</th>
+            <th>Mata Uang</th>
+            <th>Jumlah (SAR)</th>
+            <th>Bukti</th>
+            <th>Aksi</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for payment in payments %}
+        <tr>
+            <td>{{ payment.reservation.res_no }}</td>
+            <td>{{ payment.payment_date|date:"d/m/Y" }}</td>
+            <td>{{ payment.payment_method}}</td>
+            <td>{{ payment.amount }}</td>
+            <td>{{ payment.currency }}</td>
+            <td>{{ payment.amount_sar }}</td>
+            <td>
+                {% if payment.payment_proof %}
+                    <a href="{{ payment.payment_proof.url }}" target="_blank">Lihat</a>
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+            <td>
+                <a href="{% url 'payment_edit' payment.pk %}">Edit</a>
+                <a href="{% url 'payment_delete' payment.pk %}">Hapus</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8">Belum ada payment.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

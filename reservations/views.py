@@ -3,6 +3,8 @@ from django.contrib.auth.decorators import login_required
 from django.forms import inlineformset_factory
 from .models import Reservation, ReservationDetail, RoomType
 from .forms import ReservationForm, ReservationDetailForm, ReservationDetailBaseFormSet
+from clients.models import Client
+from hotels.models import Hotel
 from datetime import timedelta
 from django.http import JsonResponse
 
@@ -68,7 +70,7 @@ def reservation_add(request):
         if form.initial.get('hotel'):
             hotel_id = form.initial['hotel'].id if hasattr(form.initial['hotel'], 'id') else form.initial['hotel']
         formset = ReservationDetailFormSet(hotel_id=hotel_id)
-    return render(request, 'reservations/reservation_form.html', {'form': form, 'formset': formset})
+    return render(request, 'reservations/reservation_form.html', {'form': form, 'formset': formset, 'clients': Client.objects.all(), 'hotels': Hotel.objects.all()})
 
 @login_required
 def reservation_edit(request, pk):
@@ -106,7 +108,7 @@ def reservation_edit(request, pk):
     else:
         form = ReservationForm(instance=reservation)
         formset = ReservationDetailFormSet(instance=reservation, hotel_id=hotel_id)
-    return render(request, 'reservations/reservation_form.html', {'form': form, 'formset': formset, 'reservation': reservation})
+    return render(request, 'reservations/reservation_form.html', {'form': form, 'formset': formset, 'reservation': reservation, 'clients': Client.objects.all(), 'hotels': Hotel.objects.all()})
 
 @login_required
 def reservation_delete(request, pk):

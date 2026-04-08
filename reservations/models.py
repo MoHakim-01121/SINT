@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models import Sum
 from clients.models import Client
 from hotels.models import Hotel, RoomType
 from django.contrib.auth.models import User
@@ -27,6 +28,14 @@ class Reservation(models.Model):
     def __str__(self):
         return f"Reservation {self.res_no} - {self.client.name}"
 
+    @property
+    def total_paid(self):
+        return self.payments.aggregate(total=Sum('amount_sar'))['total'] or 0
+
+    @property
+    def remaining(self):
+        return self.total_amount_sar - self.total_paid
+
 
 class ReservationDetail(models.Model):
     reservation = models.ForeignKey(Reservation, on_delete=models.CASCADE, related_name='details')
@@ -36,3 +45,4 @@ class ReservationDetail(models.Model):
     total_price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+

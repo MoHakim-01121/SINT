@@ -1,5 +1,4 @@
 from django import forms
-
 from hotels.models import RoomType
 from .models import Reservation, ReservationDetail
 from django.forms import BaseInlineFormSet
@@ -21,6 +20,8 @@ class ReservationForm(forms.ModelForm):
             'status_note'
         ]
         widgets = {
+            'client': forms.HiddenInput(),
+            'hotel': forms.HiddenInput(),
             'check_in': forms.DateInput(attrs={'type': 'date'}),
             'check_out': forms.DateInput(attrs={'type': 'date'}),
         }
@@ -32,6 +33,14 @@ class ReservationForm(forms.ModelForm):
         if qs.exists():
             raise forms.ValidationError("Nomor reservasi sudah ada.")
         return res_no
+
+    def clean(self):
+        cleaned_data = super().clean()
+        check_in = cleaned_data.get('check_in')
+        check_out = cleaned_data.get('check_out')
+        if check_in and check_out and check_out <= check_in:
+            raise forms.ValidationError("Check-out harus lebih besar dari check-in.")
+        return cleaned_data
     
 class ReservationDetailForm(forms.ModelForm):
     class Meta:

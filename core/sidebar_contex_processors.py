@@ -5,6 +5,6 @@ def sidebar_template(request):
         return {'sidebar_template': 'sidebar/admin.html'}
     elif request.user.groups.filter(name='Sales').exists():
         return {'sidebar_template': 'sidebar/sales.html'}
-    elif request.user.groups.filter(name='Reservation Staff').exists():
+    elif request.user.groups.filter(name='Staff').exists():
         return {'sidebar_template': 'sidebar/staff.html'}
     return {}

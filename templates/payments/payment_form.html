@@ -1,0 +1,82 @@
+{% extends 'base_dashboard.html' %}
+{% block dashboard_content %}
+<h2>{% if payment %}Edit Payment{% else %}Tambah Payment - {{ reservation.res_no }}{% endif %}</h2>
+{% if form.non_field_errors %}
+    <div style="color:red;">{{ form.non_field_errors }}</div>
+{% endif %}
+<style>
+    .field-error input, .field-error select, .field-error textarea {
+        border: 2px solid red !important;
+        background-color: #fff5f5 !important;
+    }
+</style>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="{% if form.payment_date.errors %}field-error{% endif %}">
+        {{ form.payment_date.label_tag }} {{ form.payment_date }}
+        {% if form.payment_date.errors %}<div style="color:red;">{{ form.payment_date.errors }}</div>{% endif %}
+    </div>
+
+    <div class="{% if form.payment_method.errors %}field-error{% endif %}">
+        {{ form.payment_method.label_tag }} {{ form.payment_method }}
+        {% if form.payment_method.errors %}<div style="color:red;">{{ form.payment_method.errors }}</div>{% endif %}
+    </div>
+
+    <div class="{% if form.amount.errors %}field-error{% endif %}">
+        {{ form.amount.label_tag }} {{ form.amount }}
+        {% if form.amount.errors %}<div style="color:red;">{{ form.amount.errors }}</div>{% endif %}
+    </div>
+
+    <div class="{% if form.currency.errors %}field-error{% endif %}">
+        {{ form.currency.label_tag }} {{ form.currency }}
+        {% if form.currency.errors %}<div style="color:red;">{{ form.currency.errors }}</div>{% endif %}
+    </div>
+
+    <div class="{% if form.exchange_rate.errors %}field-error{% endif %}">
+        {{ form.exchange_rate.label_tag }} {{ form.exchange_rate }}
+        {% if form.exchange_rate.errors %}<div style="color:red;">{{ form.exchange_rate.errors }}</div>{% endif %}
+    </div>
+
+    <div>
+        <label>Total Pembayaran (SAR)</label>
+        <input type="text" id="total_sar_display" readonly style="background:#f0f0f0; font-weight:bold;" value="">
+    </div>
+
+    <div class="{% if form.note.errors %}field-error{% endif %}">
+        {{ form.note.label_tag }} {{ form.note }}
+        {% if form.note.errors %}<div style="color:red;">{{ form.note.errors }}</div>{% endif %}
+    </div>
+
+    <div class="{% if form.payment_proof.errors %}field-error{% endif %}">
+        {{ form.payment_proof.label_tag }} {{ form.payment_proof }}
+        {% if form.payment_proof.errors %}<div style="color:red;">{{ form.payment_proof.errors }}</div>{% endif %}
+    </div>
+
+    <button type="submit">Simpan</button>
+    <a href="{% url 'payment_list' %}">Batal</a>
+</form>
+
+<script>
+    function hitungTotal() {
+        var amount = parseFloat(document.getElementById('id_amount').value) || 0;
+        var rate = parseFloat(document.getElementById('id_exchange_rate').value) || 0;
+        var currency = document.getElementById('id_currency').value;
+        var total = 0;
+        if (currency === 'SAR') {
+            total = amount;
+        } else if (currency === 'IDR' && rate > 0) {
+            total = amount / rate;
+        } else if (currency === 'USD' && rate > 0) {
+            total = amount * rate;
+        }
+        document.getElementById('total_sar_display').value = total > 0 ? total.toFixed(2) : '';
+    }
+    document.getElementById('id_amount').addEventListener('input', hitungTotal);
+    document.getElementById('id_exchange_rate').addEventListener('input', hitungTotal);
+    document.getElementById('id_currency').addEventListener('change', hitungTotal);
+
+    // Isi saat edit (nilai sudah ada)
+    hitungTotal();
+</script>
+{% endblock %}

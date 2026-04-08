@@ -1,7 +1,7 @@
 {% extends 'base_dashboard.html' %}
 {% block dashboard_content %}
-{% if form.errors %}
-    <div class="alert alert-danger">{{ form.errors }}</div>
+{% if form.non_field_errors %}
+    <div style="color:red; margin-bottom:8px;">{{ form.non_field_errors }}</div>
 {% endif %}
 {% if formset.non_form_errors %}
     <div class="alert alert-danger">{{ formset.non_form_errors }}</div>
@@ -12,14 +12,183 @@
     {% endif %}
 {% endfor %}
 <h2>{% if reservation %}Edit Reservasi{% else %}Tambah Reservasi{% endif %}</h2>
+<style>
+    .field-error input, .field-error select, .field-error textarea {
+        border: 2px solid red !important;
+        background-color: #fff5f5 !important;
+    }
+</style>
 <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
-    {{ form.res_no.label_tag }} {{ form.res_no }}
-    {{ form.client.label_tag }} {{ form.client }}
-    {{ form.hotel.label_tag }} {{ form.hotel }}
-    {{ form.check_in.label_tag }} {{ form.check_in }}
-    {{ form.check_out.label_tag }} {{ form.check_out }}
+    <div class="{% if form.res_no.errors %}field-error{% endif %}">
+        {{ form.res_no.label_tag }} {{ form.res_no }}
+        {% if form.res_no.errors %}<div style="color:red;">{{ form.res_no.errors }}</div>{% endif %}
+    </div>
+    <div class="{% if form.client.errors %}field-error{% endif %}">
+    <label for="client-search">Client</label>
+    <div style="position:relative; display:inline-block;">
+        <input type="text" id="client-search" placeholder="Cari nama client..." autocomplete="off">
+        <div id="client-dropdown" style="display:none; position:absolute; z-index:999; background:#fff; border:1px solid #ccc; width:100%; max-height:200px; overflow-y:auto;"></div>
+    </div>
+    {{ form.client }}
+    {% if form.client.errors %}<div style="color:red;">{{ form.client.errors }}</div>{% endif %}
+    </div>
+    <script>
+        (function() {
+            var clients = [
+                {% for c in clients %}{"id": {{ c.id }}, "name": "{{ c.name }}"},{% endfor %}
+            ];
+            var hiddenInput = document.querySelector('[name="client"]');
+            var searchInput = document.getElementById('client-search');
+            var dropdown = document.getElementById('client-dropdown');
+
+            // Pre-fill saat edit
+            if (hiddenInput && hiddenInput.value) {
+                var match = clients.find(function(c) { return c.id == hiddenInput.value; });
+                if (match) searchInput.value = match.name;
+            }
+
+            searchInput.addEventListener('input', function() {
+                var val = this.value.toLowerCase();
+                dropdown.innerHTML = '';
+                hiddenInput.value = '';
+                if (!val) { dropdown.style.display = 'none'; return; }
+
+                var filtered = clients.filter(function(c) { return c.name.toLowerCase().includes(val); });
+                filtered.forEach(function(c) {
+                    var item = document.createElement('div');
+                    item.textContent = c.name;
+                    item.style.cssText = 'padding:6px 10px; cursor:pointer;';
+                    item.addEventListener('mousedown', function() {
+                        searchInput.value = c.name;
+                        hiddenInput.value = c.id;
+                        dropdown.style.display = 'none';
+                    });
+                    item.addEventListener('mouseover', function() { this.style.background = '#f0f0f0'; });
+                    item.addEventListener('mouseout', function() { this.style.background = ''; });
+                    dropdown.appendChild(item);
+                });
+
+                // Opsi buat baru
+                var createItem = document.createElement('div');
+                if (filtered.length === 0) {
+                    var notFound = document.createElement('div');
+                    notFound.textContent = 'Tidak ditemukan.';
+                    notFound.style.cssText = 'padding:6px 10px; color:#999; font-style:italic;';
+                    dropdown.appendChild(notFound);
+                    createItem.innerHTML = '+ Buat client baru: <strong>' + this.value + '</strong>';
+                } else {
+                    createItem.innerHTML = '+ Buat client baru';
+                }
+                createItem.style.cssText = 'padding:6px 10px; cursor:pointer; color:#0066cc; border-top:1px solid #eee;';
+                createItem.addEventListener('mousedown', function() {
+                    window.open("{% url 'client_add' %}", '_blank');
+                });
+                createItem.addEventListener('mouseover', function() { this.style.background = '#e8f0fe'; });
+                createItem.addEventListener('mouseout', function() { this.style.background = ''; });
+                dropdown.appendChild(createItem);
+
+                dropdown.style.display = 'block';
+            });
+
+            searchInput.addEventListener('blur', function() {
+                setTimeout(function() { dropdown.style.display = 'none'; }, 150);
+            });
+            searchInput.addEventListener('focus', function() {
+                if (this.value) this.dispatchEvent(new Event('input'));
+            });
+        })();
+    </script>
+    <label for="hotel-search">Hotel</label>
+    <div style="position:relative; display:inline-block;">
+        <input type="text" id="hotel-search" placeholder="Cari nama hotel..." autocomplete="off">
+        <div id="hotel-dropdown" style="display:none; position:absolute; z-index:999; background:#fff; border:1px solid #ccc; width:100%; max-height:200px; overflow-y:auto;"></div>
+    </div>
+    {{ form.hotel }}
+    {% if form.hotel.errors %}<div style="color:red;">{{ form.hotel.errors }}</div>{% endif %}
+    <script>
+        (function() {
+            var hotels = [
+                {% for h in hotels %}{"id": {{ h.id }}, "name": "{{ h.name }}"},{% endfor %}
+            ];
+            var hiddenInput = document.querySelector('[name="hotel"]');
+            var searchInput = document.getElementById('hotel-search');
+            var dropdown = document.getElementById('hotel-dropdown');
+
+            // Pre-fill saat edit
+            if (hiddenInput && hiddenInput.value) {
+                var match = hotels.find(function(h) { return h.id == hiddenInput.value; });
+                if (match) searchInput.value = match.name;
+            }
+
+            searchInput.addEventListener('input', function() {
+                var val = this.value.toLowerCase();
+                dropdown.innerHTML = '';
+                hiddenInput.value = '';
+                if (!val) { dropdown.style.display = 'none'; return; }
+
+                var filtered = hotels.filter(function(h) { return h.name.toLowerCase().includes(val); });
+                filtered.forEach(function(h) {
+                    var item = document.createElement('div');
+                    item.textContent = h.name;
+                    item.style.cssText = 'padding:6px 10px; cursor:pointer;';
+                    item.addEventListener('mousedown', function() {
+                        searchInput.value = h.name;
+                        hiddenInput.value = h.id;
+                        dropdown.style.display = 'none';
+                    });
+                    item.addEventListener('mouseover', function() { this.style.background = '#f0f0f0'; });
+                    item.addEventListener('mouseout', function() { this.style.background = ''; });
+                    dropdown.appendChild(item);
+                });
+
+                var createItem = document.createElement('div');
+                if (filtered.length === 0) {
+                    var notFound = document.createElement('div');
+                    notFound.textContent = 'Tidak ditemukan.';
+                    notFound.style.cssText = 'padding:6px 10px; color:#999; font-style:italic;';
+                    dropdown.appendChild(notFound);
+                    createItem.innerHTML = '+ Buat hotel baru: <strong>' + this.value + '</strong>';
+                } else {
+                    createItem.innerHTML = '+ Buat hotel baru';
+                }
+                createItem.style.cssText = 'padding:6px 10px; cursor:pointer; color:#0066cc; border-top:1px solid #eee;';
+                createItem.addEventListener('mousedown', function() {
+                    window.open("{% url 'hotel_add' %}", '_blank');
+                });
+                createItem.addEventListener('mouseover', function() { this.style.background = '#e8f0fe'; });
+                createItem.addEventListener('mouseout', function() { this.style.background = ''; });
+                dropdown.appendChild(createItem);
+
+                dropdown.style.display = 'block';
+            });
+
+            searchInput.addEventListener('blur', function() {
+                setTimeout(function() { dropdown.style.display = 'none'; }, 150);
+            });
+            searchInput.addEventListener('focus', function() {
+                if (this.value) this.dispatchEvent(new Event('input'));
+            });
+        })();
+    </script>
+    <div class="{% if form.check_in.errors %}field-error{% endif %}">
+        {{ form.check_in.label_tag }} {{ form.check_in }}
+        {% if form.check_in.errors %}<div style="color:red;">{{ form.check_in.errors }}</div>{% endif %}
+    </div>
+    <div class="{% if form.check_out.errors %}field-error{% endif %}">
+        {{ form.check_out.label_tag }} {{ form.check_out }}
+        {% if form.check_out.errors %}<div style="color:red;">{{ form.check_out.errors }}</div>{% endif %}
+    </div>
+    <script>
+        document.getElementById('id_check_in').addEventListener('change', function() {
+            document.getElementById('id_check_out').min = this.value;
+            if (document.getElementById('id_check_out').value <= this.value) {
+                document.getElementById('id_check_out').value = '';
+            }
+        });
+    </script>
     {{ form.status.label_tag }} {{ form.status }}
+    {% if form.status.errors %}<div style="color:red;">{{ form.status.errors }}</div>{% endif %}
 
     <h3>Detail Kamar</h3>
     {{ formset.management_form }}

@@ -1,0 +1,10 @@
+{% extends 'base_dashboard.html' %}
+{% block dashboard_content %}
+<h2>Hapus Payment</h2>
+<p>Yakin ingin menghapus payment ini?</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Ya, Hapus</button>
+    <a href="{% url 'payment_list' %}">Batal</a>
+</form>
+{% endblock %}

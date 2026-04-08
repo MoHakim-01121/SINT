@@ -1,0 +1,143 @@
+{% extends 'base_dashboard.html' %}
+{% block dashboard_content %}
+<h2>Tambah Payment</h2>
+{% if form.non_field_errors %}
+    <div style="color:red;">{{ form.non_field_errors }}</div>
+{% endif %}
+<style>
+    .field-error input, .field-error select, .field-error textarea {
+        border: 2px solid red !important;
+        background-color: #fff5f5 !important;
+    }
+</style>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <label for="reservation-search">Reservasi</label>
+    <div style="position:relative; display:inline-block;">
+        <input type="text" id="reservation-search" placeholder="Cari no. reservasi / client..." autocomplete="off">
+        <div id="reservation-dropdown" style="display:none; position:absolute; z-index:999; background:#fff; border:1px solid #ccc; width:300px; max-height:200px; overflow-y:auto;"></div>
+    </div>
+    <input type="hidden" name="reservation_hidden" id="reservation-hidden">
+    <div id="reservation-error" style="color:red; display:none;">Reservasi harus dipilih.</div>
+
+    <script>
+        (function() {
+            var reservations = [
+                {% for r in reservations %}{"id": {{ r.id }}, "label": "{{ r.res_no }} - {{ r.client }}"},{% endfor %}
+            ];
+            var searchInput = document.getElementById('reservation-search');
+            var hiddenInput = document.getElementById('reservation-hidden');
+            var dropdown = document.getElementById('reservation-dropdown');
+
+            searchInput.addEventListener('input', function() {
+                var val = this.value.toLowerCase();
+                dropdown.innerHTML = '';
+                hiddenInput.value = '';
+                if (!val) { dropdown.style.display = 'none'; return; }
+
+                var filtered = reservations.filter(function(r) { return r.label.toLowerCase().includes(val); });
+                filtered.forEach(function(r) {
+                    var item = document.createElement('div');
+                    item.textContent = r.label;
+                    item.style.cssText = 'padding:6px 10px; cursor:pointer;';
+                    item.addEventListener('mousedown', function() {
+                        searchInput.value = r.label;
+                        hiddenInput.value = r.id;
+                        dropdown.style.display = 'none';
+                    });
+                    item.addEventListener('mouseover', function() { this.style.background = '#f0f0f0'; });
+                    item.addEventListener('mouseout', function() { this.style.background = ''; });
+                    dropdown.appendChild(item);
+                });
+
+                if (filtered.length === 0) {
+                    var notFound = document.createElement('div');
+                    notFound.textContent = 'Tidak ditemukan.';
+                    notFound.style.cssText = 'padding:6px 10px; color:#999; font-style:italic;';
+                    dropdown.appendChild(notFound);
+                }
+
+                dropdown.style.display = 'block';
+            });
+
+            searchInput.addEventListener('blur', function() {
+                setTimeout(function() { dropdown.style.display = 'none'; }, 150);
+            });
+            searchInput.addEventListener('focus', function() {
+                if (this.value) this.dispatchEvent(new Event('input'));
+            });
+        })();
+    </script>
+
+    <div class="{% if form.payment_date.errors %}field-error{% endif %}">
+        {{ form.payment_date.label_tag }} {{ form.payment_date }}
+        {% if form.payment_date.errors %}<div style="color:red;">{{ form.payment_date.errors }}</div>{% endif %}
+    </div>
+
+    <div class="{% if form.payment_method.errors %}field-error{% endif %}">
+        {{ form.payment_method.label_tag }} {{ form.payment_method }}
+        {% if form.payment_method.errors %}<div style="color:red;">{{ form.payment_method.errors }}</div>{% endif %}
+    </div>
+
+    <div class="{% if form.amount.errors %}field-error{% endif %}">
+        {{ form.amount.label_tag }} {{ form.amount }}
+        {% if form.amount.errors %}<div style="color:red;">{{ form.amount.errors }}</div>{% endif %}
+    </div>
+
+    <div class="{% if form.currency.errors %}field-error{% endif %}">
+        {{ form.currency.label_tag }} {{ form.currency }}
+        {% if form.currency.errors %}<div style="color:red;">{{ form.currency.errors }}</div>{% endif %}
+    </div>
+
+    <div class="{% if form.exchange_rate.errors %}field-error{% endif %}">
+        {{ form.exchange_rate.label_tag }} {{ form.exchange_rate }}
+        {% if form.exchange_rate.errors %}<div style="color:red;">{{ form.exchange_rate.errors }}</div>{% endif %}
+    </div>
+
+    <div>
+        <label>Total Pembayaran (SAR)</label>
+        <input type="text" id="total_sar_display" readonly style="background:#f0f0f0; font-weight:bold;" value="">
+    </div>
+
+    <div class="{% if form.note.errors %}field-error{% endif %}">
+        {{ form.note.label_tag }} {{ form.note }}
+        {% if form.note.errors %}<div style="color:red;">{{ form.note.errors }}</div>{% endif %}
+    </div>
+
+    <div class="{% if form.payment_proof.errors %}field-error{% endif %}">
+        {{ form.payment_proof.label_tag }} {{ form.payment_proof }}
+        {% if form.payment_proof.errors %}<div style="color:red;">{{ form.payment_proof.errors }}</div>{% endif %}
+    </div>
+
+    <button type="submit" onclick="
+        if (!document.getElementById('reservation-hidden').value) {
+            document.getElementById('reservation-error').style.display='block';
+            return false;
+        }
+    ">Simpan</button>
+    <a href="{% url 'payment_list' %}">Batal</a>
+</form>
+
+<script>
+    function hitungTotal() {
+        var amount = parseFloat(document.getElementById('id_amount').value) || 0;
+        var rate = parseFloat(document.getElementById('id_exchange_rate').value) || 0;
+        var currency = document.getElementById('id_currency').value;
+        var total = 0;
+        if (currency === 'SAR') {
+            total = amount;
+        } else if (currency === 'IDR' && rate > 0) {
+            total = amount / rate;
+        } else if (currency === 'USD' && rate > 0) {
+            total = amount * rate;
+        }
+        document.getElementById('total_sar_display').value = total > 0 ? total.toFixed(2) : '';
+    }
+    document.getElementById('id_amount').addEventListener('input', hitungTotal);
+    document.getElementById('id_exchange_rate').addEventListener('input', hitungTotal);
+    document.getElementById('id_currency').addEventListener('change', hitungTotal);
+
+    hitungTotal();
+</script>
+{% endblock %}
